@@ -1,0 +1,13 @@
+{
+  "useMock": false,
+  "baseUrl": "http://localhost:7071",
+  "functionKey": "",
+  "endpoints": {
+    "filas": "/api/filas",
+    "cliente": "/api/clientes/{merchantId}",
+    "socios": "/api/clientes/{merchantId}/socios",
+    "alertas": "/api/clientes/{merchantId}/alertas",
+    "encerrarAlertas": "/api/clientes/{merchantId}/alertas/encerrar",
+    "ultimaIngestao": "/api/ingestao/ultima"
+  }
+}

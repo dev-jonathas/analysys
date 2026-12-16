@@ -1,0 +1,293 @@
+/* ==========================================================================
+   BANRI DESIGN SYSTEM | TOKENS OFICIAIS (ESCOPO: APP BANRISUL)
+   Extraído fielmente de banrisul-fraude-filas.html
+   ========================================================================== */
+:root {
+  /* Ações */
+  --ds-color-action: #0A46FF;
+  --ds-color-action-focus: #2864FF;
+  --ds-color-action-pressed: #0A329B;
+  --ds-color-action-hover: #0A32CD;
+  --ds-color-action-light: #FAFAFF;
+
+  /* Feedback e mensagens */
+  --ds-color-dialog-accent: #A23BFC;
+  --ds-color-dialog-accent-highlight: #F5EBFE;
+  --ds-color-dialog-success: #00C9B3;
+  --ds-color-dialog-success-highlight: #BFECE9;
+  --ds-color-dialog-warning: #FFC600;
+  --ds-color-dialog-warning-highlight: #FFF4CC;
+  --ds-color-dialog-error: #C73624;
+  --ds-color-dialog-error-highlight: #FAE4E1;
+  --ds-color-dialog-default: #525252;
+  --ds-color-dialog-default-highlight: #EBEBEB;
+
+  /* Superfícies e divisórias */
+  --ds-color-ui-01: #0B45E4;
+  --ds-color-ui-02: linear-gradient(193.26deg, #823EBB 5.64%, #3226CD 31.55%, #4B82ED 79.9%, #79DAC5 96.51%);
+  --ds-color-ui-background-01: #F2F2F3;
+  --ds-color-ui-background-02: #383838;
+  --ds-color-ui-surface: #FFFFFF;
+  --ds-color-ui-overlay: #262833;
+  --ds-color-ui-shadow-01: #CECECF;
+  --ds-color-ui-shadow-02: #4C4C4C;
+  --ds-color-ui-border-01: #CECECE;
+  --ds-color-ui-divider: #E4E4E4;
+
+  /* Textos */
+  --ds-color-text-normal: #090B0D;
+  --ds-color-text-subnormal: #494D54;
+  --ds-color-text-light: #FEFEFE;
+  --ds-color-text-sub-light: #E8E7E7;
+  --ds-color-text-placeholder: #A3A4A8;
+  --ds-color-bullet-normal: #090B0D;
+  --ds-color-bullet-light: #FEFEFE;
+  --ds-color-bullet-sub-light: #E8E7E7;
+
+  /* Desabilitados */
+  --ds-color-disabled-01: #EAEAEA;
+  --ds-color-disabled-02: #B4B5B6;
+  --ds-color-disabled-03: #909295;
+
+  /* Padding interno */
+  --ds-padding-xsmall: 8px;
+  --ds-padding-small: 12px;
+  --ds-padding-medium: 16px;
+  --ds-padding-large: 24px;
+  --ds-padding-xlarge: 32px;
+
+  /* Spacing entre elementos */
+  --ds-spacing-01: 2px;
+  --ds-spacing-02: 4px;
+  --ds-spacing-03: 8px;
+  --ds-spacing-04: 16px;
+  --ds-spacing-05: 24px;
+  --ds-spacing-06: 32px;
+  --ds-spacing-07: 48px;
+  --ds-spacing-08: 64px;
+
+  /* Bordas */
+  --ds-border-01: 1px solid;
+  --ds-border-02: 2px solid;
+  --ds-border-03: 4px solid;
+
+  /* Border radius */
+  --ds-radius-01: 0px;
+  --ds-radius-02: 2px;
+  --ds-radius-03: 8px;
+  --ds-radius-04: 32px;
+  --ds-radius-05: 72px;
+
+  /* Sombras */
+  --ds-shadow-01: 0px 2px 8px var(--ds-color-ui-shadow-01);
+  --ds-shadow-02: 0px 4px 8px var(--ds-color-ui-shadow-01);
+  --ds-shadow-03: 0px 8px 16px var(--ds-color-ui-shadow-01);
+  --ds-shadow-04: 0px 16px 32px var(--ds-color-ui-shadow-01);
+  --ds-shadow-05: 0px 32px 64px var(--ds-color-ui-shadow-01);
+
+  /* Opacidade */
+  --ds-opacity-01: 0.08;
+  --ds-opacity-02: 0.24;
+  --ds-opacity-03: 0.4;
+  --ds-opacity-04: 0.8;
+
+  /* Tipografia (Decisão de projeto: famílias existentes preservadas conforme Regra 5) */
+  --project-font-display: 'Exo 2', sans-serif;
+  --project-font-body: 'Source Sans 3', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--project-font-body);
+  background-color: var(--ds-color-ui-background-01);
+  color: var(--ds-color-text-normal);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  margin: 0;
+}
+
+/* Escala Tipográfica Oficial */
+.ds-font-display-01 { font-family: var(--project-font-display); font-size: 32px; line-height: 40px; font-weight: 700; text-decoration: none; }
+.ds-font-display-02 { font-family: var(--project-font-display); font-size: 28px; line-height: 32px; font-weight: 300; text-decoration: none; }
+.ds-font-title { font-family: var(--project-font-display); font-size: 24px; line-height: 32px; font-weight: 700; text-decoration: none; }
+.ds-font-subtitle { font-family: var(--project-font-display); font-size: 20px; line-height: 24px; font-weight: 700; text-decoration: none; }
+.ds-font-label-big { font-family: var(--project-font-display); font-size: 18px; line-height: 24px; font-weight: 700; text-decoration: none; }
+.ds-font-label-medium { font-family: var(--project-font-display); font-size: 16px; line-height: 24px; font-weight: 700; text-decoration: none; }
+.ds-font-label-small { font-family: var(--project-font-display); font-size: 14px; line-height: 16px; font-weight: 700; text-decoration: none; }
+.ds-font-text-medium { font-family: var(--project-font-body); font-size: 16px; line-height: 24px; font-weight: 400; text-decoration: none; }
+.ds-font-text-small { font-family: var(--project-font-body); font-size: 14px; line-height: 16px; font-weight: 400; text-decoration: none; }
+.ds-font-caption { font-family: var(--project-font-body); font-size: 12px; line-height: 16px; font-weight: 400; text-decoration: none; }
+
+/* Componentes base DS */
+.ds-card {
+  background-color: var(--ds-color-ui-surface);
+  border: var(--ds-border-01) var(--ds-color-ui-border-01);
+  border-radius: var(--ds-radius-03);
+  box-shadow: var(--ds-shadow-01);
+}
+
+.ds-subcard {
+  background-color: var(--ds-color-ui-background-01);
+  border: var(--ds-border-01) var(--ds-color-ui-divider);
+  border-radius: var(--ds-radius-03);
+}
+
+.ds-input {
+  background-color: var(--ds-color-ui-surface);
+  border: var(--ds-border-01) var(--ds-color-ui-border-01);
+  border-radius: var(--ds-radius-03);
+  color: var(--ds-color-text-normal);
+  padding: var(--ds-padding-xsmall) var(--ds-padding-small);
+  font-size: 14px;
+  line-height: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ds-input::placeholder { color: var(--ds-color-text-placeholder); }
+.ds-input:focus {
+  outline: none;
+  border-color: var(--ds-color-action-focus);
+  box-shadow: 0 0 0 2px rgba(40, 100, 255, 0.2);
+}
+
+.ds-btn-primary {
+  background-color: var(--ds-color-action);
+  color: var(--ds-color-action-light);
+  border: none;
+  border-radius: var(--ds-radius-03);
+  padding: var(--ds-padding-xsmall) var(--ds-padding-medium);
+  font-family: var(--project-font-display);
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.ds-btn-primary:hover:not(:disabled) { background-color: var(--ds-color-action-hover); }
+.ds-btn-primary:active:not(:disabled) { background-color: var(--ds-color-action-pressed); }
+.ds-btn-primary:focus-visible { outline: var(--ds-border-02) var(--ds-color-action-focus); outline-offset: 2px; }
+.ds-btn-primary:disabled {
+  background-color: var(--ds-color-disabled-01);
+  color: var(--ds-color-disabled-03);
+  cursor: not-allowed;
+}
+
+.ds-btn-secondary {
+  background-color: var(--ds-color-ui-surface);
+  color: var(--ds-color-action);
+  border: var(--ds-border-01) var(--ds-color-action);
+  border-radius: var(--ds-radius-03);
+  padding: var(--ds-padding-xsmall) var(--ds-padding-small);
+  font-family: var(--project-font-display);
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ds-btn-secondary:hover:not(:disabled) {
+  background-color: var(--ds-color-action);
+  color: var(--ds-color-action-light);
+}
+.ds-btn-secondary:active:not(:disabled) {
+  background-color: var(--ds-color-action-pressed);
+  border-color: var(--ds-color-action-pressed);
+  color: var(--ds-color-action-light);
+}
+.ds-btn-secondary:focus-visible { outline: var(--ds-border-02) var(--ds-color-action-focus); outline-offset: 2px; }
+.ds-btn-secondary:disabled {
+  background-color: var(--ds-color-disabled-01);
+  border-color: var(--ds-color-disabled-02);
+  color: var(--ds-color-disabled-03);
+  cursor: not-allowed;
+}
+
+.ds-btn-neutral {
+  background-color: var(--ds-color-ui-surface);
+  color: var(--ds-color-text-normal);
+  border: var(--ds-border-01) var(--ds-color-ui-border-01);
+  border-radius: var(--ds-radius-03);
+  padding: var(--ds-padding-xsmall) var(--ds-padding-small);
+  font-family: var(--project-font-display);
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ds-btn-neutral:hover:not(:disabled) { background-color: var(--ds-color-ui-background-01); }
+.ds-btn-neutral:disabled {
+  background-color: var(--ds-color-disabled-01);
+  color: var(--ds-color-disabled-03);
+  cursor: not-allowed;
+}
+
+.ds-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--ds-radius-02);
+  accent-color: var(--ds-color-action);
+  cursor: pointer;
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.queue-row { transition: background-color 0.15s ease; }
+.queue-row:hover { background-color: rgba(10, 70, 255, 0.04); }
+.sort-btn:hover { color: var(--ds-color-action); }
+
+.bar-fill { transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.ds-toast {
+  background-color: var(--ds-color-ui-background-02);
+  color: var(--ds-color-text-light);
+  box-shadow: 0px 4px 8px var(--ds-color-ui-shadow-02);
+  border-radius: var(--ds-radius-03);
+}
+
+/* Cabeçalho fixo na tabela rolável do Quadro Societário */
+.socios-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.socios-scroll::-webkit-scrollbar-track { background: var(--ds-color-ui-background-01); border-radius: 4px; }
+.socios-scroll::-webkit-scrollbar-thumb { background: var(--ds-color-ui-border-01); border-radius: 4px; }
+
+/* Blazor WebAssembly Loading & Error UI */
+#blazor-error-ui {
+  background: var(--ds-color-dialog-error-highlight);
+  color: var(--ds-color-dialog-error);
+  bottom: 0;
+  box-shadow: var(--ds-shadow-03);
+  display: none;
+  left: 0;
+  padding: 0.75rem 1.25rem;
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+  border-top: var(--ds-border-02) var(--ds-color-dialog-error);
+}
+#blazor-error-ui .dismiss {
+  cursor: pointer;
+  position: absolute;
+  right: 1rem;
+  top: 0.75rem;
+  font-weight: 700;
+}
+
+.banri-app-loader {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: var(--ds-color-ui-background-01);
+  color: var(--ds-color-text-subnormal);
+}
+.banri-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--ds-color-ui-border-01);
+  border-top-color: var(--ds-color-action);
+  border-radius: 50%;
+  animation: banri-spin 0.8s linear infinite;
+}
+@keyframes banri-spin {
+  to { transform: rotate(360deg); }
+}
