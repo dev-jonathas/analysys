@@ -22,7 +22,8 @@ export function FilaDetalhePage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cliente, setCliente] = useState<ClienteEntity | null>(null);
+  const [clientes, setClientes] = useState<ClienteEntity[]>([]);
+  const [selectedClienteRowKey, setSelectedClienteRowKey] = useState<string>('');
   const [socios, setSocios] = useState<SocioEntity[]>([]);
   const [alertas, setAlertas] = useState<AlertaEntity[]>([]);
 
@@ -57,13 +58,19 @@ export function FilaDetalhePage() {
     setCloseModalOpen(false);
 
     Promise.all([
-      dataService.getCliente(merchantId),
+      dataService.getClientes(merchantId),
       dataService.getQuadroSocietario(merchantId),
       dataService.getAlertasPorMerchant(merchantId)
     ])
-      .then(([cli, soc, alts]) => {
+      .then(([clis, soc, alts]) => {
         if (!active) return;
-        setCliente(cli);
+        setClientes(clis);
+        const alertaRef =
+          alts.find((a) => a.status_tratamento === 'AGUARDANDO_TRATAMENTO') ?? alts[0];
+        const matchingCliente = alertaRef
+          ? clis.find((c) => c.RowKey === alertaRef.documento_cliente)
+          : undefined;
+        setSelectedClienteRowKey(matchingCliente?.RowKey ?? clis[0]?.RowKey ?? '');
         setSocios(soc);
         setAlertas(alts);
         setLoading(false);
@@ -78,6 +85,11 @@ export function FilaDetalhePage() {
       active = false;
     };
   }, [dataService, merchantId, syncVersion]);
+
+  const cliente = useMemo(
+    () => clientes.find((c) => c.RowKey === selectedClienteRowKey) ?? clientes[0] ?? null,
+    [clientes, selectedClienteRowKey]
+  );
 
   const pendentesCount = useMemo(
     () => alertas.filter((a) => a.status_tratamento === 'AGUARDANDO_TRATAMENTO').length,
@@ -364,6 +376,62 @@ export function FilaDetalhePage() {
           </span>
         </div>
       </div>
+
+      {/* SELETOR DE CADASTROS (EXIBIDO APENAS QUANDO O MERCHANT ID POSSUI MÚLTIPLOS CPF/CNPJ) */}
+      {clientes.length > 1 && (
+        <div
+          className="ds-card flex flex-wrap items-center justify-between"
+          style={{
+            padding: 'var(--ds-padding-small) var(--ds-padding-medium)',
+            gap: 'var(--ds-spacing-03)',
+            backgroundColor: 'var(--ds-color-dialog-warning-highlight)',
+            border: 'var(--ds-border-01) var(--ds-color-dialog-warning)'
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <span
+              className="ds-font-caption font-bold uppercase"
+              style={{ color: 'var(--ds-color-text-normal)' }}
+            >
+              Múltiplos cadastros vinculados ({clientes.length})
+            </span>
+            <span
+              className="ds-font-caption"
+              style={{ color: 'var(--ds-color-text-subnormal)' }}
+            >
+              Selecione o CPF/CNPJ para visualizar os dados cadastrais e estatísticas:
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center" style={{ gap: 'var(--ds-spacing-02)' }}>
+            {clientes.map((c) => {
+              const isActive = c.RowKey === cliente.RowKey;
+              return (
+                <button
+                  key={c.RowKey}
+                  type="button"
+                  onClick={() => setSelectedClienteRowKey(c.RowKey)}
+                  className="ds-font-caption font-semibold px-3 py-1.5 tabular-nums transition-colors"
+                  style={{
+                    borderRadius: 'var(--ds-radius-04)',
+                    cursor: 'pointer',
+                    backgroundColor: isActive
+                      ? 'var(--ds-color-action)'
+                      : 'var(--ds-color-ui-surface)',
+                    color: isActive
+                      ? 'var(--ds-color-text-light)'
+                      : 'var(--ds-color-text-normal)',
+                    border: isActive
+                      ? 'var(--ds-border-01) var(--ds-color-action)'
+                      : 'var(--ds-border-01) var(--ds-color-ui-border-01)'
+                  }}
+                >
+                  {formatDoc(c.RowKey)} — {c.nome_cliente}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* BLOCO SUPERIOR: INFORMAÇÕES DO CLIENTE / ESTABELECIMENTO (2 COLUNAS) */}
       <div

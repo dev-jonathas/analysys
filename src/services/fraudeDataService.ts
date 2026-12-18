@@ -10,7 +10,7 @@ import { formatDateBr, formatHora } from '../utils/formatters';
 
 export interface IFraudeDataService {
   getFilasPendentes(): Promise<FilaResumoDto[]>;
-  getCliente(merchantId: string): Promise<ClienteEntity | null>;
+  getClientes(merchantId: string): Promise<ClienteEntity[]>;
   getQuadroSocietario(merchantId: string): Promise<SocioEntity[]>;
   getAlertasPorMerchant(merchantId: string): Promise<AlertaEntity[]>;
   encerrarAlertas(
@@ -88,13 +88,14 @@ class HttpFraudeDataService implements IFraudeDataService {
     return (await res.json()) as FilaResumoDto[];
   }
 
-  async getCliente(merchantId: string): Promise<ClienteEntity | null> {
+  async getClientes(merchantId: string): Promise<ClienteEntity[]> {
     const res = await fetch(this.buildUrl(this.config.endpoints.cliente, merchantId), {
       headers: this.buildHeaders()
     });
-    if (res.status === 404) return null;
+    if (res.status === 404) return [];
     if (!res.ok) throw new Error(`Erro ao carregar cliente (${res.status})`);
-    return (await res.json()) as ClienteEntity;
+    const payload = (await res.json()) as ClienteEntity | ClienteEntity[];
+    return Array.isArray(payload) ? payload : [payload];
   }
 
   async getQuadroSocietario(merchantId: string): Promise<SocioEntity[]> {
@@ -187,9 +188,9 @@ class MockFraudeDataService implements IFraudeDataService {
     return filas;
   }
 
-  async getCliente(merchantId: string): Promise<ClienteEntity | null> {
+  async getClientes(merchantId: string): Promise<ClienteEntity[]> {
     const data = await this.ensureLoaded();
-    return data.dados_cliente.find((c) => c.PartitionKey === merchantId) ?? null;
+    return data.dados_cliente.filter((c) => c.PartitionKey === merchantId);
   }
 
   async getQuadroSocietario(merchantId: string): Promise<SocioEntity[]> {
