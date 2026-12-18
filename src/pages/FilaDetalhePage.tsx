@@ -59,10 +59,9 @@ export function FilaDetalhePage() {
 
     Promise.all([
       dataService.getClientes(merchantId),
-      dataService.getQuadroSocietario(merchantId),
       dataService.getAlertasPorMerchant(merchantId)
     ])
-      .then(([clis, soc, alts]) => {
+      .then(([clis, alts]) => {
         if (!active) return;
         setClientes(clis);
         const alertaRef =
@@ -71,7 +70,6 @@ export function FilaDetalhePage() {
           ? clis.find((c) => c.RowKey === alertaRef.documento_cliente)
           : undefined;
         setSelectedClienteRowKey(matchingCliente?.RowKey ?? clis[0]?.RowKey ?? '');
-        setSocios(soc);
         setAlertas(alts);
         setLoading(false);
       })
@@ -85,6 +83,33 @@ export function FilaDetalhePage() {
       active = false;
     };
   }, [dataService, merchantId, syncVersion]);
+
+  useEffect(() => {
+    if (!selectedClienteRowKey) {
+      setSocios([]);
+      return;
+    }
+
+    let active = true;
+    setSocioSearch('');
+    setSocioRiskOnly(false);
+    setSelectedSocioModal(null);
+
+    dataService
+      .getQuadroSocietario(selectedClienteRowKey)
+      .then((soc) => {
+        if (!active) return;
+        setSocios(soc);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSocios([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [dataService, selectedClienteRowKey, syncVersion]);
 
   const cliente = useMemo(
     () => clientes.find((c) => c.RowKey === selectedClienteRowKey) ?? clientes[0] ?? null,

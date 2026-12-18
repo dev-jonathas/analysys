@@ -11,7 +11,7 @@ import { formatDateBr, formatHora } from '../utils/formatters';
 export interface IFraudeDataService {
   getFilasPendentes(): Promise<FilaResumoDto[]>;
   getClientes(merchantId: string): Promise<ClienteEntity[]>;
-  getQuadroSocietario(merchantId: string): Promise<SocioEntity[]>;
+  getQuadroSocietario(documentoCliente: string): Promise<SocioEntity[]>;
   getAlertasPorMerchant(merchantId: string): Promise<AlertaEntity[]>;
   encerrarAlertas(
     merchantId: string,
@@ -29,7 +29,7 @@ const DEFAULT_CONFIG: FraudeApiConfig = {
   endpoints: {
     filas: '/api/filas',
     cliente: '/api/clientes/{merchantId}',
-    socios: '/api/clientes/{merchantId}/socios',
+    socios: '/api/clientes/{documentoCliente}/socios',
     alertas: '/api/clientes/{merchantId}/alertas',
     encerrarAlertas: '/api/clientes/{merchantId}/alertas/encerrar',
     ultimaIngestao: '/api/ingestao/ultima'
@@ -61,10 +61,13 @@ class HttpFraudeDataService implements IFraudeDataService {
     this.config = config;
   }
 
-  private buildUrl(template: string, merchantId?: string): string {
+  private buildUrl(template: string, paramValue?: string): string {
     const base = this.config.baseUrl.replace(/\/+$/, '');
-    const path = merchantId
-      ? template.replace('{merchantId}', encodeURIComponent(merchantId))
+    const encoded = paramValue ? encodeURIComponent(paramValue) : '';
+    const path = paramValue
+      ? template
+          .replace('{merchantId}', encoded)
+          .replace('{documentoCliente}', encoded)
       : template;
     return `${base}${path.startsWith('/') ? path : `/${path}`}`;
   }
@@ -98,8 +101,8 @@ class HttpFraudeDataService implements IFraudeDataService {
     return Array.isArray(payload) ? payload : [payload];
   }
 
-  async getQuadroSocietario(merchantId: string): Promise<SocioEntity[]> {
-    const res = await fetch(this.buildUrl(this.config.endpoints.socios, merchantId), {
+  async getQuadroSocietario(documentoCliente: string): Promise<SocioEntity[]> {
+    const res = await fetch(this.buildUrl(this.config.endpoints.socios, documentoCliente), {
       headers: this.buildHeaders()
     });
     if (!res.ok) throw new Error(`Erro ao carregar sócios (${res.status})`);
@@ -193,9 +196,9 @@ class MockFraudeDataService implements IFraudeDataService {
     return data.dados_cliente.filter((c) => c.PartitionKey === merchantId);
   }
 
-  async getQuadroSocietario(merchantId: string): Promise<SocioEntity[]> {
+  async getQuadroSocietario(documentoCliente: string): Promise<SocioEntity[]> {
     const data = await this.ensureLoaded();
-    return data.quadro_societario.filter((s) => s.PartitionKey === merchantId);
+    return data.quadro_societario.filter((s) => s.PartitionKey === documentoCliente);
   }
 
   async getAlertasPorMerchant(merchantId: string): Promise<AlertaEntity[]> {
