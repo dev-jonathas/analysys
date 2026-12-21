@@ -4,6 +4,7 @@ import { AlertDetailModal } from '../components/AlertDetailModal';
 import { BinBarChart } from '../components/BinBarChart';
 import { CloseAlertModal } from '../components/CloseAlertModal';
 import { SocioDetailModal } from '../components/SocioDetailModal';
+import { TriageOverviewCard } from '../components/TriageOverviewCard';
 import { useAppContext } from '../context/AppContext';
 import type { AlertaEntity, ClienteEntity, SocioEntity } from '../types/fraude';
 import {
@@ -42,6 +43,7 @@ export function FilaDetalhePage() {
   const [closeModalOpen, setCloseModalOpen] = useState(false);
   const [pendingCloseRowKeys, setPendingCloseRowKeys] = useState<string[]>([]);
   const [pendingCloseStatus, setPendingCloseStatus] = useState<'GOOD' | 'FRAUDE'>('GOOD');
+  const [pendingCloseInitialObs, setPendingCloseInitialObs] = useState('');
   const [submittingClose, setSubmittingClose] = useState(false);
 
   const selectAllRef = useRef<HTMLInputElement>(null);
@@ -216,10 +218,15 @@ export function FilaDetalhePage() {
     });
   };
 
-  const openCloseModal = (rowKeys: string[], status: 'GOOD' | 'FRAUDE') => {
+  const openCloseModal = (
+    rowKeys: string[],
+    status: 'GOOD' | 'FRAUDE',
+    initialObs = ''
+  ) => {
     if (rowKeys.length === 0) return;
     setPendingCloseRowKeys(rowKeys);
     setPendingCloseStatus(status);
+    setPendingCloseInitialObs(initialObs);
     setCloseModalOpen(true);
   };
 
@@ -376,6 +383,23 @@ export function FilaDetalhePage() {
           </span>
         </div>
       </div>
+
+      {/* CARD FILEIRA DE TRIAGEM IA (ACIMA DAS ABAS DE CADASTROS) */}
+      <TriageOverviewCard
+        cliente={cliente}
+        socios={socios}
+        alertas={alertas}
+        pendentesCount={pendentesCount}
+        onFecharFila={(statusSugerido, overviewTexto) => {
+          const pendentesRowKeys = alertas
+            .filter((a) => a.status_tratamento === 'AGUARDANDO_TRATAMENTO')
+            .map((a) => a.RowKey);
+          openCloseModal(pendentesRowKeys, statusSugerido, overviewTexto);
+        }}
+        onCopied={() =>
+          showToast('Overview copiado', 'Texto da análise copiado para a área de transferência.')
+        }
+      />
 
       {/* ABAS DISCRETAS DE CADASTROS (EXIBIDAS APENAS QUANDO HÁ MÚLTIPLOS CPF/CNPJ NO MESMO MERCHANT ID) */}
       {clientes.length > 1 && (
@@ -1319,14 +1343,13 @@ export function FilaDetalhePage() {
                 <th className="py-3 px-4 text-right">Valor</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Observações</th>
-                <th className="py-3 px-4 text-right">Classificação</th>
               </tr>
             </thead>
             <tbody className="ds-font-text-small">
               {filteredAlertas.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={7}
                     className="py-8 px-4 text-center ds-font-text-small"
                     style={{ color: 'var(--ds-color-text-subnormal)' }}
                   >
@@ -1470,39 +1493,6 @@ export function FilaDetalhePage() {
                           </span>
                         )}
                       </td>
-                      <td
-                        className="py-3 px-4 text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openCloseModal([a.RowKey], 'GOOD')}
-                            className="ds-font-caption font-bold px-2.5 py-1 cursor-pointer"
-                            style={{
-                              borderRadius: 'var(--ds-radius-03)',
-                              backgroundColor: 'var(--ds-color-dialog-success-highlight)',
-                              color: 'var(--ds-color-text-normal)',
-                              border: 'var(--ds-border-01) var(--ds-color-dialog-success)'
-                            }}
-                          >
-                            Good
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openCloseModal([a.RowKey], 'FRAUDE')}
-                            className="ds-font-caption font-bold px-2.5 py-1 cursor-pointer"
-                            style={{
-                              borderRadius: 'var(--ds-radius-03)',
-                              backgroundColor: 'var(--ds-color-dialog-error-highlight)',
-                              color: 'var(--ds-color-dialog-error)',
-                              border: 'var(--ds-border-01) var(--ds-color-dialog-error)'
-                            }}
-                          >
-                            Fraude
-                          </button>
-                        </div>
-                      </td>
                     </tr>
                   );
                 })
@@ -1528,6 +1518,7 @@ export function FilaDetalhePage() {
         isOpen={closeModalOpen}
         targetRowKeys={pendingCloseRowKeys}
         targetStatus={pendingCloseStatus}
+        initialObservacao={pendingCloseInitialObs}
         submitting={submittingClose}
         onCancel={() => setCloseModalOpen(false)}
         onConfirm={(obs) => void handleConfirmClose(obs)}

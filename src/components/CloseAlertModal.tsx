@@ -4,6 +4,7 @@ interface Props {
   isOpen: boolean;
   targetRowKeys: string[];
   targetStatus: 'GOOD' | 'FRAUDE';
+  initialObservacao?: string;
   submitting: boolean;
   onCancel: () => void;
   onConfirm: (observacao: string) => void;
@@ -13,6 +14,7 @@ export function CloseAlertModal({
   isOpen,
   targetRowKeys,
   targetStatus,
+  initialObservacao = '',
   submitting,
   onCancel,
   onConfirm
@@ -23,11 +25,11 @@ export function CloseAlertModal({
 
   useEffect(() => {
     if (isOpen) {
-      setObservacao('');
+      setObservacao(initialObservacao);
       setShowError(false);
       window.setTimeout(() => textareaRef.current?.focus(), 50);
     }
-  }, [isOpen]);
+  }, [isOpen, initialObservacao]);
 
   if (!isOpen) return null;
 
@@ -50,7 +52,7 @@ export function CloseAlertModal({
       onClick={onCancel}
     >
       <div
-        className="ds-card max-w-md w-full"
+        className="ds-card max-w-2xl w-full"
         style={{ padding: 'var(--ds-padding-large)', boxShadow: 'var(--ds-shadow-04)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -102,14 +104,14 @@ export function CloseAlertModal({
         <textarea
           id="closeModalObs"
           ref={textareaRef}
-          rows={3}
+          rows={initialObservacao ? 6 : 4}
           value={observacao}
           onChange={(e) => {
             setObservacao(e.target.value);
             if (showError && e.target.value.trim()) setShowError(false);
           }}
           placeholder="Ex.: Contato confirmado com o titular / Transação fora do padrão histórico do estabelecimento..."
-          className="ds-input w-full"
+          className="ds-input w-full leading-relaxed resize-y"
         />
 
         {showError && (

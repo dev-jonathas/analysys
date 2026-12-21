@@ -292,6 +292,211 @@ body {
   border-bottom-color: var(--ds-color-ui-surface);
 }
 
+/* ==========================================================================
+   COMPONENTE: CARD FILEIRA DE TRIAGEM IA (.triage-card)
+   Adaptado aos tokens oficiais do Banri Design System (App Banrisul)
+   ========================================================================== */
+.triage-card {
+  width: 100%;
+  background-color: var(--ds-color-ui-surface);
+  border: var(--ds-border-01) var(--ds-color-ui-border-01);
+  border-left: var(--ds-border-03) var(--triage-status-accent, var(--ds-color-ui-border-01));
+  border-radius: var(--ds-radius-03);
+  box-shadow: var(--ds-shadow-01);
+  overflow: hidden;
+}
+
+.triage-card--fraud {
+  --triage-status-accent: var(--ds-color-dialog-error);
+  --triage-status-bg: var(--ds-color-dialog-error-highlight);
+  --triage-status-border: var(--ds-color-dialog-error);
+  --triage-status-text: var(--ds-color-dialog-error);
+}
+
+.triage-card--good {
+  --triage-status-accent: var(--ds-color-dialog-success);
+  --triage-status-bg: var(--ds-color-dialog-success-highlight);
+  --triage-status-border: var(--ds-color-dialog-success);
+  --triage-status-text: var(--ds-color-text-normal);
+}
+
+.triage-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-spacing-04);
+  padding: var(--ds-padding-small) var(--ds-padding-medium);
+  border-bottom: var(--ds-border-01) var(--ds-color-ui-divider);
+  background-color: var(--ds-color-ui-background-01);
+}
+
+.triage-card__title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-spacing-03);
+}
+
+.triage-card__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-spacing-03);
+  color: var(--ds-color-text-normal);
+}
+
+.triage-card__heading-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--triage-status-accent);
+  flex-shrink: 0;
+}
+
+.triage-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--ds-radius-04);
+  background-color: var(--triage-status-bg);
+  border: var(--ds-border-01) var(--triage-status-border);
+  color: var(--triage-status-text);
+  font-family: var(--project-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.triage-card__badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--triage-status-accent);
+}
+
+.triage-card__body {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+}
+
+.triage-card__col {
+  padding: var(--ds-padding-medium);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-03);
+}
+
+.triage-card__col--criteria {
+  border-right: var(--ds-border-01) var(--ds-color-ui-divider);
+}
+
+.triage-card__col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-spacing-03);
+  min-height: 24px;
+}
+
+.triage-card__col-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-spacing-03);
+}
+
+.triage-card__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--ds-radius-04);
+  background-color: var(--ds-color-ui-background-01);
+  border: var(--ds-border-01) var(--ds-color-ui-border-01);
+  color: var(--ds-color-text-subnormal);
+}
+
+.triage-card__criteria-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-03);
+}
+
+.triage-card__criteria-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--ds-radius-03);
+  background-color: var(--ds-color-ui-background-01);
+  border: var(--ds-border-01) var(--ds-color-ui-divider);
+  color: var(--ds-color-text-normal);
+}
+
+.triage-card__criteria-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--triage-status-accent);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.triage-card__criteria-meta {
+  color: var(--ds-color-text-subnormal);
+  margin-left: 4px;
+}
+
+.triage-card__copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ds-radius-03);
+  border: var(--ds-border-01) transparent;
+  background-color: transparent;
+  color: var(--ds-color-text-subnormal);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.triage-card__copy-btn:hover {
+  background-color: var(--ds-color-ui-background-01);
+  border-color: var(--ds-color-ui-border-01);
+  color: var(--ds-color-action);
+}
+
+.triage-card__overview-text {
+  color: var(--ds-color-text-subnormal);
+  line-height: 1.6;
+}
+
+.triage-card__overview-text strong {
+  color: var(--ds-color-text-normal);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .triage-card__body {
+    grid-template-columns: 1fr;
+  }
+
+  .triage-card__col--criteria {
+    border-right: none;
+    border-bottom: var(--ds-border-01) var(--ds-color-ui-divider);
+  }
+
+  .triage-card__header {
+    flex-wrap: wrap;
+  }
+}
+
 /* Blazor WebAssembly Loading & Error UI */
 #blazor-error-ui {
   background: var(--ds-color-dialog-error-highlight);
