@@ -27,8 +27,8 @@ export interface ClienteEntity {
   MCC: number;
   data_cadastramento: string;
   data_nascimento_fundacao: string;
-  cod_cnae_principal: string;
-  desc_cnae_principal: string;
+  cnae_principal: string;
+  cnaes_secundarios?: string;
   endereco_CEP: string;
   endereco_bairro: string;
   endereco_cidade: string;

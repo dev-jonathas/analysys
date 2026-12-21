@@ -249,6 +249,49 @@ body {
 .socios-scroll::-webkit-scrollbar-track { background: var(--ds-color-ui-background-01); border-radius: 4px; }
 .socios-scroll::-webkit-scrollbar-thumb { background: var(--ds-color-ui-border-01); border-radius: 4px; }
 
+/* Abas discretas estilo navegador (múltiplos cadastros sob o mesmo Merchant ID) */
+.ds-browser-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px;
+  border-bottom: var(--ds-border-01) var(--ds-color-ui-border-01);
+}
+
+.ds-browser-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  margin-bottom: -1px;
+  border: var(--ds-border-01) transparent;
+  border-bottom: var(--ds-border-01) transparent;
+  border-radius: var(--ds-radius-03) var(--ds-radius-03) 0 0;
+  background-color: transparent;
+  color: var(--ds-color-text-subnormal);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ds-browser-tab:hover:not(.ds-browser-tab--active) {
+  background-color: rgba(255, 255, 255, 0.55);
+  color: var(--ds-color-text-normal);
+}
+
+.ds-browser-tab:focus-visible {
+  outline: var(--ds-border-02) var(--ds-color-action-focus);
+  outline-offset: -2px;
+}
+
+.ds-browser-tab--active {
+  background-color: var(--ds-color-ui-surface);
+  color: var(--ds-color-text-normal);
+  border-color: var(--ds-color-ui-border-01);
+  border-top: 2px solid var(--ds-color-action);
+  border-bottom-color: var(--ds-color-ui-surface);
+}
+
 /* Blazor WebAssembly Loading & Error UI */
 #blazor-error-ui {
   background: var(--ds-color-dialog-error-highlight);
