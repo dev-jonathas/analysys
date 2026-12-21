@@ -3,8 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import type { FilaResumoDto } from '../types/fraude';
 
-type SortCol = 'data' | 'hora' | 'comercio' | 'alertas';
+type SortCol = 'posicao' | 'data' | 'hora' | 'comercio' | 'preClassificacao' | 'alertas';
 type SortDir = 'asc' | 'desc';
+
+interface RankedFila extends FilaResumoDto {
+  posicao: number;
+  resolvedScore: number;
+  resolvedPreClass: 'FRAUDE' | 'GOOD';
+}
 
 export function FilasPage() {
   const { dataService, syncVersion } = useAppContext();
@@ -17,8 +23,8 @@ export function FilasPage() {
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState('all');
   const [volumeFilter, setVolumeFilter] = useState('all');
-  const [sortCol, setSortCol] = useState<SortCol>('alertas');
-  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [sortCol, setSortCol] = useState<SortCol>('posicao');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -56,9 +62,32 @@ export function FilasPage() {
     }
   }, [dateFilter, uniqueDates]);
 
+  // Calcula posição relativa dinamicamente dentre todas as filas em aberto, com base no score (0-100)
+  const rankedQueues = useMemo<RankedFila[]>(() => {
+    const orderedByScore = [...allQueues].sort((a, b) => {
+      const scoreA = a.scoreFraude ?? a.score_fraude ?? 0;
+      const scoreB = b.scoreFraude ?? b.score_fraude ?? 0;
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      if (b.alertasPendentes !== a.alertasPendentes) return b.alertasPendentes - a.alertasPendentes;
+      return a.merchantId.localeCompare(b.merchantId);
+    });
+
+    return orderedByScore.map((q, idx) => {
+      const resolvedScore = q.scoreFraude ?? q.score_fraude ?? 0;
+      const resolvedPreClass =
+        q.preClassificacao ?? q.pre_classificacao ?? (resolvedScore >= 50 ? 'FRAUDE' : 'GOOD');
+      return {
+        ...q,
+        posicao: idx + 1,
+        resolvedScore,
+        resolvedPreClass
+      };
+    });
+  }, [allQueues]);
+
   const processedQueues = useMemo(() => {
     const term = search.trim().toLowerCase();
-    const filtered = allQueues.filter((q) => {
+    const filtered = rankedQueues.filter((q) => {
       const matchText =
         !term ||
         q.comercio.toLowerCase().includes(term) ||
@@ -78,18 +107,23 @@ export function FilasPage() {
 
     return [...filtered].sort((a, b) => {
       let cmp = 0;
-      if (sortCol === 'data') {
+      if (sortCol === 'posicao') {
+        cmp = a.posicao - b.posicao;
+      } else if (sortCol === 'data') {
         cmp = `${a.dataIso} ${a.horaFormatada}`.localeCompare(`${b.dataIso} ${b.horaFormatada}`);
       } else if (sortCol === 'hora') {
         cmp = a.horaFormatada.localeCompare(b.horaFormatada);
       } else if (sortCol === 'comercio') {
         cmp = a.comercio.localeCompare(b.comercio, 'pt-BR');
+      } else if (sortCol === 'preClassificacao') {
+        cmp = a.resolvedPreClass.localeCompare(b.resolvedPreClass);
+        if (cmp === 0) cmp = a.posicao - b.posicao;
       } else {
         cmp = a.alertasPendentes - b.alertasPendentes;
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
-  }, [allQueues, search, dateFilter, volumeFilter, sortCol, sortDir]);
+  }, [rankedQueues, search, dateFilter, volumeFilter, sortCol, sortDir]);
 
   const totalAlertasFiltrados = useMemo(
     () => processedQueues.reduce((sum, q) => sum + q.alertasPendentes, 0),
@@ -297,7 +331,20 @@ export function FilasPage() {
                     }}
                     className="ds-font-caption font-bold uppercase tracking-wider"
                   >
-                    <th className="py-3 px-5 w-36">
+                    <th className="py-3 px-4 w-24">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSort('posicao')}
+                        className="sort-btn inline-flex items-center gap-1.5 font-bold uppercase tracking-wider cursor-pointer"
+                        title="Posição relativa de prioridade dentre as filas em aberto"
+                      >
+                        Posição{' '}
+                        <span style={{ color: getSortColor('posicao') }}>
+                          {getSortIndicator('posicao')}
+                        </span>
+                      </button>
+                    </th>
+                    <th className="py-3 px-5 w-32">
                       <button
                         type="button"
                         onClick={() => handleToggleSort('data')}
@@ -306,7 +353,7 @@ export function FilasPage() {
                         Data <span style={{ color: getSortColor('data') }}>{getSortIndicator('data')}</span>
                       </button>
                     </th>
-                    <th className="py-3 px-5 w-28">
+                    <th className="py-3 px-5 w-24">
                       <button
                         type="button"
                         onClick={() => handleToggleSort('hora')}
@@ -327,7 +374,29 @@ export function FilasPage() {
                         </span>
                       </button>
                     </th>
-                    <th className="py-3 px-5 w-48 text-right">
+                    <th className="py-3 px-5 w-44">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSort('preClassificacao')}
+                        className="sort-btn inline-flex items-center gap-1.5 font-bold uppercase tracking-wider cursor-pointer"
+                        title="Pré-classificação sugerida por IA"
+                      >
+                        <svg
+                          className="w-3.5 h-3.5 shrink-0"
+                          style={{ color: 'var(--ds-color-dialog-accent)' }}
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                        </svg>
+                        Pré-classificação{' '}
+                        <span style={{ color: getSortColor('preClassificacao') }}>
+                          {getSortIndicator('preClassificacao')}
+                        </span>
+                      </button>
+                    </th>
+                    <th className="py-3 px-5 w-44 text-right">
                       <button
                         type="button"
                         onClick={() => handleToggleSort('alertas')}
@@ -344,6 +413,7 @@ export function FilasPage() {
                 <tbody className="ds-font-text-small">
                   {pageItems.map((q) => {
                     const isCritical = q.alertasPendentes >= 6;
+                    const isFraudPre = q.resolvedPreClass === 'FRAUDE';
                     return (
                       <tr
                         key={q.merchantId}
@@ -351,6 +421,23 @@ export function FilasPage() {
                         style={{ borderBottom: 'var(--ds-border-01) var(--ds-color-ui-divider)' }}
                         onClick={() => navigate(`/fila/${q.merchantId}`)}
                       >
+                        <td className="py-3.5 px-4 tabular-nums">
+                          <span
+                            className="inline-flex items-center justify-center min-w-[32px] px-2 py-0.5 ds-font-caption font-bold"
+                            style={{
+                              borderRadius: 'var(--ds-radius-04)',
+                              backgroundColor: 'var(--ds-color-ui-background-01)',
+                              border: 'var(--ds-border-01) var(--ds-color-ui-divider)',
+                              color:
+                                q.posicao <= 3
+                                  ? 'var(--ds-color-text-normal)'
+                                  : 'var(--ds-color-text-subnormal)'
+                            }}
+                            title={`#${q.posicao} de ${rankedQueues.length} filas em aberto`}
+                          >
+                            #{q.posicao}
+                          </span>
+                        </td>
                         <td
                           className="py-3.5 px-5 tabular-nums font-semibold"
                           style={{ color: 'var(--ds-color-text-normal)' }}
@@ -376,6 +463,34 @@ export function FilasPage() {
                           >
                             Merchant ID: {q.merchantId}
                           </div>
+                        </td>
+                        <td className="py-3.5 px-5">
+                          <span
+                            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 ds-font-caption font-semibold"
+                            style={{
+                              borderRadius: 'var(--ds-radius-04)',
+                              backgroundColor: isFraudPre
+                                ? 'var(--ds-color-dialog-error-highlight)'
+                                : 'var(--ds-color-dialog-success-highlight)',
+                              color: isFraudPre
+                                ? 'var(--ds-color-dialog-error)'
+                                : 'var(--ds-color-text-normal)',
+                              border: isFraudPre
+                                ? 'var(--ds-border-01) rgba(199, 54, 36, 0.35)'
+                                : 'var(--ds-border-01) rgba(0, 201, 179, 0.45)'
+                            }}
+                          >
+                            <span
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{
+                                backgroundColor: isFraudPre
+                                  ? 'var(--ds-color-dialog-error)'
+                                  : 'var(--ds-color-dialog-success)'
+                              }}
+                              aria-hidden="true"
+                            />
+                            {isFraudPre ? 'Fraude' : 'Good'}
+                          </span>
                         </td>
                         <td className="py-3.5 px-5 text-right">
                           <span

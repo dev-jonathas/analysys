@@ -88,7 +88,35 @@ class HttpFraudeDataService implements IFraudeDataService {
       headers: this.buildHeaders()
     });
     if (!res.ok) throw new Error(`Erro ao carregar filas (${res.status})`);
-    return (await res.json()) as FilaResumoDto[];
+    const filas = (await res.json()) as FilaResumoDto[];
+
+    // Normaliza scoreFraude/preClassificacao; caso /api/filas ainda não retorne scoreFraude,
+    // enriquece a partir de DadosCliente no Azurite para funcionar imediatamente.
+    return Promise.all(
+      filas.map(async (f) => {
+        let score = f.scoreFraude ?? f.score_fraude;
+        let preClass = f.preClassificacao ?? f.pre_classificacao;
+
+        if (score === undefined) {
+          try {
+            const clis = await this.getClientes(f.merchantId);
+            score = clis[0]?.score_fraude;
+            preClass = preClass ?? clis[0]?.pre_classificacao;
+          } catch {
+            // mantém fallback padrão
+          }
+        }
+
+        const resolvedScore = typeof score === 'number' ? score : 0;
+        const resolvedPreClass = preClass ?? (resolvedScore >= 50 ? 'FRAUDE' : 'GOOD');
+
+        return {
+          ...f,
+          scoreFraude: resolvedScore,
+          preClassificacao: resolvedPreClass
+        };
+      })
+    );
   }
 
   async getClientes(merchantId: string): Promise<ClienteEntity[]> {
@@ -159,7 +187,7 @@ class MockFraudeDataService implements IFraudeDataService {
   async getFilasPendentes(): Promise<FilaResumoDto[]> {
     const data = await this.ensureLoaded();
     const clientesMap = new Map(
-      data.dados_cliente.map((c) => [c.PartitionKey, c.nome_comercio_merchant_id])
+      data.dados_cliente.map((c) => [c.PartitionKey, c])
     );
 
     const grouped = new Map<string, AlertaEntity[]>();
@@ -178,13 +206,22 @@ class MockFraudeDataService implements IFraudeDataService {
         )
       )[0];
 
+      const cli = clientesMap.get(merchantId);
+      const score = cli?.score_fraude ?? maisRecente.score_fraude ?? 0;
+      const preClass =
+        cli?.pre_classificacao ??
+        maisRecente.pre_classificacao ??
+        (score >= 50 ? 'FRAUDE' : 'GOOD');
+
       filas.push({
         merchantId,
-        comercio: clientesMap.get(merchantId) || maisRecente.comercio_desc,
+        comercio: cli?.nome_comercio_merchant_id || maisRecente.comercio_desc,
         dataIso: maisRecente.data_formatada,
         dataFormatada: formatDateBr(maisRecente.data_formatada),
         horaFormatada: formatHora(maisRecente.hora_formatada).slice(0, 5),
-        alertasPendentes: alertas.length
+        alertasPendentes: alertas.length,
+        scoreFraude: score,
+        preClassificacao: preClass
       });
     }
 

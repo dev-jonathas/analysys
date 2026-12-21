@@ -12,6 +12,8 @@ export interface FraudeApiConfig {
   };
 }
 
+export type PreClassificacaoIa = 'FRAUDE' | 'GOOD';
+
 export interface FilaResumoDto {
   merchantId: string;
   comercio: string;
@@ -19,6 +21,10 @@ export interface FilaResumoDto {
   dataFormatada: string;
   horaFormatada: string;
   alertasPendentes: number;
+  scoreFraude?: number;
+  score_fraude?: number;
+  preClassificacao?: PreClassificacaoIa;
+  pre_classificacao?: PreClassificacaoIa;
 }
 
 export interface ClienteEntity {
@@ -59,6 +65,8 @@ export interface ClienteEntity {
   data_valor_minimo: string;
   percentil: number;
   resumo_contas_bib: Record<string, number>;
+  score_fraude?: number;
+  pre_classificacao?: PreClassificacaoIa;
 }
 
 export interface SocioEntity {
@@ -97,6 +105,8 @@ export interface AlertaEntity {
   status_tratamento: StatusTratamento;
   observacoes: string;
   comercio_desc: string;
+  score_fraude?: number;
+  pre_classificacao?: PreClassificacaoIa;
 }
 
 export interface MockAzureTablesPayload {
