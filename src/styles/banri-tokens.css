@@ -25,6 +25,7 @@
   /* Superfícies e divisórias */
   --ds-color-ui-01: #0B45E4;
   --ds-color-ui-02: linear-gradient(193.26deg, #823EBB 5.64%, #3226CD 31.55%, #4B82ED 79.9%, #79DAC5 96.51%);
+  --ds-color-ui-02-horizontal: linear-gradient(90deg, #823EBB 0%, #3226CD 28%, #4B82ED 72%, #79DAC5 100%);
   --ds-color-ui-background-01: #F2F2F3;
   --ds-color-ui-background-02: #383838;
   --ds-color-ui-surface: #FFFFFF;
