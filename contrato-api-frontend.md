@@ -86,9 +86,7 @@ Retorna um objeto ou um array de objetos (quando houver múltiplos CPF/CNPJ sob 
     "resumo_contas_bib": {
       "Mastercard - débito": "number (int) — ex: 1123",
       "Visa - débito": "number (int) — ex: 221"
-    },
-    "score_fraude": "number (0 a 100, opcional) — ex: 68",
-    "pre_classificacao": "string (\"FRAUDE\" | \"GOOD\", opcional) — ex: \"FRAUDE\""
+    }
   }
 ]
 ```
@@ -142,7 +140,9 @@ Retorna todos os alertas (pendentes e encerrados) do `merchantId`.
     "data_formatada": "string (yyyy-MM-dd) — ex: \"2026-12-14\"",
     "hora_formatada": "string (HHmmss) — ex: \"181151\"",
     "status_tratamento": "string (\"AGUARDANDO_TRATAMENTO\" | \"GOOD\" | \"FRAUDE\") — ex: \"AGUARDANDO_TRATAMENTO\"",
-    "observacoes": "string — ex: \"\""
+    "observacoes": "string — ex: \"\"",
+    "score_fraude": "number (0 a 100) — ex: 92",
+    "pre_classificacao": "string (\"FRAUDE\" | \"GOOD\") — ex: \"FRAUDE\""
   }
 ]
 ```

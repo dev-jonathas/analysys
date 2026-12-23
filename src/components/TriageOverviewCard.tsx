@@ -119,6 +119,25 @@ function buildDerivedCriteriosAndOverview(
   };
 }
 
+function pickMostCriticalAlert(alertas: AlertaEntity[]): AlertaEntity | null {
+  const pendentes = alertas.filter((a) => a.status_tratamento === 'AGUARDANDO_TRATAMENTO');
+  const pool = pendentes.length > 0 ? pendentes : alertas;
+  const scored = pool.filter(
+    (a) => typeof a.score_fraude === 'number' && !Number.isNaN(a.score_fraude)
+  );
+  if (scored.length === 0) return null;
+
+  return scored.reduce((best, curr) => {
+    const bestScore = best.score_fraude as number;
+    const currScore = curr.score_fraude as number;
+    if (currScore !== bestScore) return currScore > bestScore ? curr : best;
+    return `${curr.data_formatada}T${curr.hora_formatada}` >
+      `${best.data_formatada}T${best.hora_formatada}`
+      ? curr
+      : best;
+  });
+}
+
 export function TriageOverviewCard({
   cliente,
   socios,
@@ -130,7 +149,8 @@ export function TriageOverviewCard({
 }: Props) {
   const [copied, setCopied] = useState(false);
 
-  const preClassificacao = dadosIa?.preClassificacao ?? cliente.pre_classificacao;
+  const mostCriticalAlert = useMemo(() => pickMostCriticalAlert(alertas), [alertas]);
+  const preClassificacao = dadosIa?.preClassificacao ?? mostCriticalAlert?.pre_classificacao;
   const isValidPreClass = preClassificacao === 'FRAUDE' || preClassificacao === 'GOOD';
 
   const triagem = useMemo<TriagemIaData | null>(() => {
@@ -167,8 +187,9 @@ export function TriageOverviewCard({
               className="ds-font-caption mt-1"
               style={{ color: 'var(--ds-color-text-subnormal)' }}
             >
-              Campo obrigatório <strong>pre_classificacao</strong> (&apos;FRAUDE&apos; ou
-              &apos;GOOD&apos;) não retornado pelo backend para este estabelecimento.
+              Campos obrigatórios <strong>score_fraude</strong> e{' '}
+              <strong>pre_classificacao</strong> (&apos;FRAUDE&apos; ou &apos;GOOD&apos;) não
+              retornados nos alertas desta fila pelo backend.
             </p>
           </div>
         </div>

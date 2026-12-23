@@ -226,12 +226,28 @@ class MockFraudeDataService implements IFraudeDataService {
       )[0];
 
       const cli = clientesMap.get(merchantId);
-      const score = cli?.score_fraude ?? maisRecente.score_fraude;
-      const preClass = cli?.pre_classificacao ?? maisRecente.pre_classificacao;
+      const scoredAlertas = alertas.filter(
+        (a) => typeof a.score_fraude === 'number' && !Number.isNaN(a.score_fraude)
+      );
+      const maisCritico =
+        scoredAlertas.length > 0
+          ? scoredAlertas.reduce((best, curr) => {
+              const bScore = best.score_fraude as number;
+              const cScore = curr.score_fraude as number;
+              if (cScore !== bScore) return cScore > bScore ? curr : best;
+              return `${curr.data_formatada}T${curr.hora_formatada}` >
+                `${best.data_formatada}T${best.hora_formatada}`
+                ? curr
+                : best;
+            })
+          : null;
+
+      const score = maisCritico?.score_fraude;
+      const preClass = maisCritico?.pre_classificacao;
 
       if (typeof score !== 'number' || (preClass !== 'FRAUDE' && preClass !== 'GOOD')) {
         throw new Error(
-          `Mock inválido para merchant ${merchantId}: campos 'score_fraude' e 'pre_classificacao' são obrigatórios.`
+          `Mock inválido para merchant ${merchantId}: campos 'score_fraude' e 'pre_classificacao' são obrigatórios em alertas_tratados.`
         );
       }
 

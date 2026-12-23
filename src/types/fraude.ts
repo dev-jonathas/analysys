@@ -63,8 +63,6 @@ export interface ClienteEntity {
   data_valor_minimo: string;
   percentil: number;
   resumo_contas_bib: Record<string, number>;
-  score_fraude?: number;
-  pre_classificacao?: PreClassificacaoIa;
 }
 
 export interface SocioEntity {
