@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { useAppContext } from '../context/AppContext';
 import { formatLocalIngestion } from '../utils/formatters';
 
 export function Layout({ children }: { children: ReactNode }) {
+  const { user, logout } = useAuth();
   const { lastIngestionUtc, toast, showToast, triggerSync } = useAppContext();
   const [isRotating, setIsRotating] = useState(false);
   const [showLogoffModal, setShowLogoffModal] = useState(false);
@@ -15,9 +17,9 @@ export function Layout({ children }: { children: ReactNode }) {
     window.setTimeout(() => setIsRotating(false), 350);
   };
 
-  const handleConfirmLogoff = () => {
+  const handleConfirmLogoff = async () => {
     setShowLogoffModal(false);
-    showToast('Sessão encerrada', 'Logoff realizado com sucesso (simulação).');
+    await logout();
   };
 
   return (
@@ -83,16 +85,18 @@ export function Layout({ children }: { children: ReactNode }) {
                   backgroundColor: 'var(--ds-color-ui-surface)',
                   color: 'var(--ds-color-action)'
                 }}
+                title={user?.username || undefined}
               >
-                JR
+                {user?.initials ?? 'US'}
               </div>
               <div className="ds-font-text-small">
                 <span style={{ color: 'var(--ds-color-text-sub-light)' }}>Analista:</span>
                 <strong
                   className="font-semibold ml-1"
                   style={{ color: 'var(--ds-color-text-light)' }}
+                  title={user?.username || undefined}
                 >
-                  Jonathas Silva
+                  {user?.name ?? '—'}
                 </strong>
 
               </div>
@@ -215,7 +219,11 @@ export function Layout({ children }: { children: ReactNode }) {
               >
                 Cancelar
               </button>
-              <button type="button" onClick={handleConfirmLogoff} className="ds-btn-primary">
+              <button
+                type="button"
+                onClick={() => void handleConfirmLogoff()}
+                className="ds-btn-primary"
+              >
                 Sair agora
               </button>
             </div>
