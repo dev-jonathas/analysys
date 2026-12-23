@@ -8,8 +8,6 @@ type SortDir = 'asc' | 'desc';
 
 interface RankedFila extends FilaResumoDto {
   posicao: number;
-  resolvedScore: number;
-  resolvedPreClass: 'FRAUDE' | 'GOOD';
 }
 
 export function FilasPage() {
@@ -52,7 +50,7 @@ export function FilasPage() {
   }, [dataService, syncVersion]);
 
   const uniqueDates = useMemo(() => {
-    const set = new Set(allQueues.map((q) => q.dataFormatada).filter((d) => d && d !== '—'));
+    const set = new Set(allQueues.map((q) => q.data_formatada).filter((d) => d && d !== '—'));
     return Array.from(set).sort((a, b) => b.localeCompare(a));
   }, [allQueues]);
 
@@ -62,27 +60,19 @@ export function FilasPage() {
     }
   }, [dateFilter, uniqueDates]);
 
-  // Calcula posição relativa dinamicamente dentre todas as filas em aberto, com base no score (0-100)
+  // Calcula posição relativa dinamicamente dentre todas as filas em aberto, com base no score_fraude (0-100)
   const rankedQueues = useMemo<RankedFila[]>(() => {
     const orderedByScore = [...allQueues].sort((a, b) => {
-      const scoreA = a.scoreFraude ?? a.score_fraude ?? 0;
-      const scoreB = b.scoreFraude ?? b.score_fraude ?? 0;
-      if (scoreB !== scoreA) return scoreB - scoreA;
-      if (b.alertasPendentes !== a.alertasPendentes) return b.alertasPendentes - a.alertasPendentes;
-      return a.merchantId.localeCompare(b.merchantId);
+      if (b.score_fraude !== a.score_fraude) return b.score_fraude - a.score_fraude;
+      if (b.alertas_pendentes !== a.alertas_pendentes)
+        return b.alertas_pendentes - a.alertas_pendentes;
+      return a.merchant_id.localeCompare(b.merchant_id);
     });
 
-    return orderedByScore.map((q, idx) => {
-      const resolvedScore = q.scoreFraude ?? q.score_fraude ?? 0;
-      const resolvedPreClass =
-        q.preClassificacao ?? q.pre_classificacao ?? (resolvedScore >= 50 ? 'FRAUDE' : 'GOOD');
-      return {
-        ...q,
-        posicao: idx + 1,
-        resolvedScore,
-        resolvedPreClass
-      };
-    });
+    return orderedByScore.map((q, idx) => ({
+      ...q,
+      posicao: idx + 1
+    }));
   }, [allQueues]);
 
   const processedQueues = useMemo(() => {
@@ -91,16 +81,16 @@ export function FilasPage() {
       const matchText =
         !term ||
         q.comercio.toLowerCase().includes(term) ||
-        q.merchantId.toLowerCase().includes(term);
+        q.merchant_id.toLowerCase().includes(term);
 
-      const matchDate = dateFilter === 'all' || q.dataFormatada === dateFilter;
+      const matchDate = dateFilter === 'all' || q.data_formatada === dateFilter;
 
       let matchVol = true;
-      if (volumeFilter === 'high') matchVol = q.alertasPendentes >= 6;
+      if (volumeFilter === 'high') matchVol = q.alertas_pendentes >= 6;
       else if (volumeFilter === 'medium')
-        matchVol = q.alertasPendentes >= 4 && q.alertasPendentes <= 5;
+        matchVol = q.alertas_pendentes >= 4 && q.alertas_pendentes <= 5;
       else if (volumeFilter === 'low')
-        matchVol = q.alertasPendentes >= 1 && q.alertasPendentes <= 3;
+        matchVol = q.alertas_pendentes >= 1 && q.alertas_pendentes <= 3;
 
       return matchText && matchDate && matchVol;
     });
@@ -110,23 +100,23 @@ export function FilasPage() {
       if (sortCol === 'posicao') {
         cmp = a.posicao - b.posicao;
       } else if (sortCol === 'data') {
-        cmp = `${a.dataIso} ${a.horaFormatada}`.localeCompare(`${b.dataIso} ${b.horaFormatada}`);
+        cmp = `${a.data_iso} ${a.hora_formatada}`.localeCompare(`${b.data_iso} ${b.hora_formatada}`);
       } else if (sortCol === 'hora') {
-        cmp = a.horaFormatada.localeCompare(b.horaFormatada);
+        cmp = a.hora_formatada.localeCompare(b.hora_formatada);
       } else if (sortCol === 'comercio') {
         cmp = a.comercio.localeCompare(b.comercio, 'pt-BR');
       } else if (sortCol === 'preClassificacao') {
-        cmp = a.resolvedPreClass.localeCompare(b.resolvedPreClass);
+        cmp = a.pre_classificacao.localeCompare(b.pre_classificacao);
         if (cmp === 0) cmp = a.posicao - b.posicao;
       } else {
-        cmp = a.alertasPendentes - b.alertasPendentes;
+        cmp = a.alertas_pendentes - b.alertas_pendentes;
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [rankedQueues, search, dateFilter, volumeFilter, sortCol, sortDir]);
 
   const totalAlertasFiltrados = useMemo(
-    () => processedQueues.reduce((sum, q) => sum + q.alertasPendentes, 0),
+    () => processedQueues.reduce((sum, q) => sum + q.alertas_pendentes, 0),
     [processedQueues]
   );
 
@@ -412,14 +402,14 @@ export function FilasPage() {
                 </thead>
                 <tbody className="ds-font-text-small">
                   {pageItems.map((q) => {
-                    const isCritical = q.alertasPendentes >= 6;
-                    const isFraudPre = q.resolvedPreClass === 'FRAUDE';
+                    const isCritical = q.alertas_pendentes >= 6;
+                    const isFraudPre = q.pre_classificacao === 'FRAUDE';
                     return (
                       <tr
-                        key={q.merchantId}
+                        key={q.merchant_id}
                         className="queue-row cursor-pointer"
                         style={{ borderBottom: 'var(--ds-border-01) var(--ds-color-ui-divider)' }}
-                        onClick={() => navigate(`/fila/${q.merchantId}`)}
+                        onClick={() => navigate(`/fila/${q.merchant_id}`)}
                       >
                         <td className="py-3.5 px-4 tabular-nums">
                           <span
@@ -442,13 +432,13 @@ export function FilasPage() {
                           className="py-3.5 px-5 tabular-nums font-semibold"
                           style={{ color: 'var(--ds-color-text-normal)' }}
                         >
-                          {q.dataFormatada}
+                          {q.data_formatada}
                         </td>
                         <td
                           className="py-3.5 px-5 tabular-nums"
                           style={{ color: 'var(--ds-color-text-subnormal)' }}
                         >
-                          {q.horaFormatada}
+                          {q.hora_formatada}
                         </td>
                         <td className="py-3.5 px-5">
                           <div
@@ -461,7 +451,7 @@ export function FilasPage() {
                             className="ds-font-caption tabular-nums"
                             style={{ color: 'var(--ds-color-text-subnormal)' }}
                           >
-                            Merchant ID: {q.merchantId}
+                            Merchant ID: {q.merchant_id}
                           </div>
                         </td>
                         <td className="py-3.5 px-5">
@@ -508,7 +498,7 @@ export function FilasPage() {
                                 : 'var(--ds-border-01) var(--ds-color-dialog-warning)'
                             }}
                           >
-                            {q.alertasPendentes} {q.alertasPendentes === 1 ? 'alerta' : 'alertas'}
+                            {q.alertas_pendentes} {q.alertas_pendentes === 1 ? 'alerta' : 'alertas'}
                           </span>
                         </td>
                       </tr>

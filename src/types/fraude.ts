@@ -15,16 +15,14 @@ export interface FraudeApiConfig {
 export type PreClassificacaoIa = 'FRAUDE' | 'GOOD';
 
 export interface FilaResumoDto {
-  merchantId: string;
+  merchant_id: string;
   comercio: string;
-  dataIso: string;
-  dataFormatada: string;
-  horaFormatada: string;
-  alertasPendentes: number;
-  scoreFraude?: number;
-  score_fraude?: number;
-  preClassificacao?: PreClassificacaoIa;
-  pre_classificacao?: PreClassificacaoIa;
+  data_iso: string;
+  data_formatada: string;
+  hora_formatada: string;
+  alertas_pendentes: number;
+  score_fraude: number;
+  pre_classificacao: PreClassificacaoIa;
 }
 
 export interface ClienteEntity {

@@ -54,6 +54,49 @@ export async function loadApiConfig(): Promise<FraudeApiConfig> {
   }
 }
 
+function validateFilaItem(raw: unknown, index: number): FilaResumoDto {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error(`Resposta inválida de /api/filas no item #${index + 1}: objeto esperado.`);
+  }
+  const obj = raw as Record<string, unknown>;
+
+  const requiredStrings = [
+    'merchant_id',
+    'comercio',
+    'data_iso',
+    'data_formatada',
+    'hora_formatada'
+  ] as const;
+
+  for (const field of requiredStrings) {
+    if (typeof obj[field] !== 'string' || !obj[field]) {
+      throw new Error(
+        `Dado ausente ou inválido do backend em /api/filas (item #${index + 1}): campo '${field}' obrigatório.`
+      );
+    }
+  }
+
+  if (typeof obj.alertas_pendentes !== 'number' || Number.isNaN(obj.alertas_pendentes)) {
+    throw new Error(
+      `Dado ausente ou inválido do backend em /api/filas (${String(obj.merchant_id)}): campo 'alertas_pendentes' deve ser numérico.`
+    );
+  }
+
+  if (typeof obj.score_fraude !== 'number' || Number.isNaN(obj.score_fraude)) {
+    throw new Error(
+      `Dado ausente ou inválido do backend em /api/filas (${String(obj.merchant_id)}): campo 'score_fraude' (0 a 100) não retornado.`
+    );
+  }
+
+  if (obj.pre_classificacao !== 'FRAUDE' && obj.pre_classificacao !== 'GOOD') {
+    throw new Error(
+      `Dado ausente ou inválido do backend em /api/filas (${String(obj.merchant_id)}): campo 'pre_classificacao' deve ser 'FRAUDE' ou 'GOOD'.`
+    );
+  }
+
+  return obj as unknown as FilaResumoDto;
+}
+
 class HttpFraudeDataService implements IFraudeDataService {
   private readonly config: FraudeApiConfig;
 
@@ -88,35 +131,11 @@ class HttpFraudeDataService implements IFraudeDataService {
       headers: this.buildHeaders()
     });
     if (!res.ok) throw new Error(`Erro ao carregar filas (${res.status})`);
-    const filas = (await res.json()) as FilaResumoDto[];
-
-    // Normaliza scoreFraude/preClassificacao; caso /api/filas ainda não retorne scoreFraude,
-    // enriquece a partir de DadosCliente no Azurite para funcionar imediatamente.
-    return Promise.all(
-      filas.map(async (f) => {
-        let score = f.scoreFraude ?? f.score_fraude;
-        let preClass = f.preClassificacao ?? f.pre_classificacao;
-
-        if (score === undefined) {
-          try {
-            const clis = await this.getClientes(f.merchantId);
-            score = clis[0]?.score_fraude;
-            preClass = preClass ?? clis[0]?.pre_classificacao;
-          } catch {
-            // mantém fallback padrão
-          }
-        }
-
-        const resolvedScore = typeof score === 'number' ? score : 0;
-        const resolvedPreClass = preClass ?? (resolvedScore >= 50 ? 'FRAUDE' : 'GOOD');
-
-        return {
-          ...f,
-          scoreFraude: resolvedScore,
-          preClassificacao: resolvedPreClass
-        };
-      })
-    );
+    const payload: unknown = await res.json();
+    if (!Array.isArray(payload)) {
+      throw new Error('Resposta inválida do backend em /api/filas: esperado um array JSON.');
+    }
+    return payload.map((item, idx) => validateFilaItem(item, idx));
   }
 
   async getClientes(merchantId: string): Promise<ClienteEntity[]> {
@@ -155,8 +174,8 @@ class HttpFraudeDataService implements IFraudeDataService {
       method: 'POST',
       headers: this.buildHeaders(true),
       body: JSON.stringify({
-        rowKeys,
-        novoStatus,
+        row_keys: rowKeys,
+        novo_status: novoStatus,
         observacoes: observacoes.trim()
       })
     });
@@ -168,8 +187,8 @@ class HttpFraudeDataService implements IFraudeDataService {
       headers: this.buildHeaders()
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as { ultimaIngestaoUtc?: string | null };
-    return data.ultimaIngestaoUtc ?? null;
+    const data = (await res.json()) as { ultima_ingestao_utc?: string | null };
+    return data.ultima_ingestao_utc ?? null;
   }
 }
 
@@ -207,21 +226,24 @@ class MockFraudeDataService implements IFraudeDataService {
       )[0];
 
       const cli = clientesMap.get(merchantId);
-      const score = cli?.score_fraude ?? maisRecente.score_fraude ?? 0;
-      const preClass =
-        cli?.pre_classificacao ??
-        maisRecente.pre_classificacao ??
-        (score >= 50 ? 'FRAUDE' : 'GOOD');
+      const score = cli?.score_fraude ?? maisRecente.score_fraude;
+      const preClass = cli?.pre_classificacao ?? maisRecente.pre_classificacao;
+
+      if (typeof score !== 'number' || (preClass !== 'FRAUDE' && preClass !== 'GOOD')) {
+        throw new Error(
+          `Mock inválido para merchant ${merchantId}: campos 'score_fraude' e 'pre_classificacao' são obrigatórios.`
+        );
+      }
 
       filas.push({
-        merchantId,
+        merchant_id: merchantId,
         comercio: cli?.nome_comercio_merchant_id || maisRecente.comercio_desc,
-        dataIso: maisRecente.data_formatada,
-        dataFormatada: formatDateBr(maisRecente.data_formatada),
-        horaFormatada: formatHora(maisRecente.hora_formatada).slice(0, 5),
-        alertasPendentes: alertas.length,
-        scoreFraude: score,
-        preClassificacao: preClass
+        data_iso: maisRecente.data_formatada,
+        data_formatada: formatDateBr(maisRecente.data_formatada),
+        hora_formatada: formatHora(maisRecente.hora_formatada).slice(0, 5),
+        alertas_pendentes: alertas.length,
+        score_fraude: score,
+        pre_classificacao: preClass
       });
     }
 

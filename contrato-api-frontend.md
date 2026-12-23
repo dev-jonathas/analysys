@@ -12,7 +12,7 @@ Retorna o último timestamp de ingestão ETL em UTC.
 
 ```json
 {
-  "ultimaIngestaoUtc": "string (ISO 8601 UTC) | null — ex: \"2026-12-14T18:35:00.000Z\""
+  "ultima_ingestao_utc": "string (ISO 8601 UTC) | null — ex: \"2026-12-14T18:35:00.000Z\""
 }
 ```
 
@@ -26,19 +26,17 @@ Retorna a lista de filas com alertas em aberto (`AGUARDANDO_TRATAMENTO`).
 ```json
 [
   {
-    "merchantId": "string — ex: \"555555562\"",
+    "merchant_id": "string — ex: \"555555562\"",
     "comercio": "string — ex: \"EletroTech Comércio Digital S.A.\"",
-    "dataIso": "string (yyyy-MM-dd) — ex: \"2026-12-14\"",
-    "dataFormatada": "string (dd/MM/yyyy) — ex: \"14/12/2026\"",
-    "horaFormatada": "string (HH:mm) — ex: \"18:24\"",
-    "alertasPendentes": "number (int) — ex: 7",
-    "scoreFraude": "number (0 a 100, opcional; aceita score_fraude) — ex: 92",
-    "preClassificacao": "string (\"FRAUDE\" | \"GOOD\", opcional; aceita pre_classificacao) — ex: \"FRAUDE\""
+    "data_iso": "string (yyyy-MM-dd) — ex: \"2026-12-14\"",
+    "data_formatada": "string (dd/MM/yyyy) — ex: \"14/12/2026\"",
+    "hora_formatada": "string (HH:mm) — ex: \"18:24\"",
+    "alertas_pendentes": "number (int) — ex: 7",
+    "score_fraude": "number (0 a 100) — ex: 92",
+    "pre_classificacao": "string (\"FRAUDE\" | \"GOOD\") — ex: \"FRAUDE\""
   }
 ]
 ```
-
-> Nota: se `scoreFraude` não vier em `/api/filas`, o frontend busca `score_fraude` em `GET /api/clientes/{merchantId}` como fallback.
 
 ---
 
@@ -157,8 +155,8 @@ Encerra um ou mais alertas selecionados (ou todos os pendentes pelo botão **Fec
 **Request body:**
 ```json
 {
-  "rowKeys": ["string — ex: \"9001001\"", "string — ex: \"9001002\""],
-  "novoStatus": "string (\"GOOD\" | \"FRAUDE\") — ex: \"GOOD\"",
+  "row_keys": ["string — ex: \"9001001\"", "string — ex: \"9001002\""],
+  "novo_status": "string (\"GOOD\" | \"FRAUDE\") — ex: \"GOOD\"",
   "observacoes": "string (obrigatório, não vazio) — ex: \"Contato confirmado com o titular.\""
 }
 ```
