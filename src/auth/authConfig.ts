@@ -18,3 +18,11 @@ export const msalConfig: Configuration = {
 export const loginRequest: RedirectRequest = {
   scopes: ['User.Read']
 };
+
+/**
+ * Scope da API backend exposta no Azure Entra ID ("Expose an API").
+ * Ex.: ['api://<CLIENT_ID_DO_BACKEND>/access_as_user'] ou ['api://<CLIENT_ID>/user_impersonation']
+ */
+export const apiRequest: RedirectRequest = {
+  scopes: ['api://<SEU_CLIENT_ID_API>/access_as_user']
+};

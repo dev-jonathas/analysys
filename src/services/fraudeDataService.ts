@@ -1,3 +1,4 @@
+import type { AccessTokenProvider } from '../auth/tokenProvider';
 import type {
   AlertaEntity,
   ClienteEntity,
@@ -99,9 +100,11 @@ function validateFilaItem(raw: unknown, index: number): FilaResumoDto {
 
 class HttpFraudeDataService implements IFraudeDataService {
   private readonly config: FraudeApiConfig;
+  private readonly getAccessToken: AccessTokenProvider;
 
-  constructor(config: FraudeApiConfig) {
+  constructor(config: FraudeApiConfig, getAccessToken: AccessTokenProvider) {
     this.config = config;
+    this.getAccessToken = getAccessToken;
   }
 
   private buildUrl(template: string, paramValue?: string): string {
@@ -115,8 +118,11 @@ class HttpFraudeDataService implements IFraudeDataService {
     return `${base}${path.startsWith('/') ? path : `/${path}`}`;
   }
 
-  private buildHeaders(withJsonBody = false): HeadersInit {
-    const headers: Record<string, string> = {};
+  private async buildHeaders(withJsonBody = false): Promise<HeadersInit> {
+    const token = await this.getAccessToken();
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`
+    };
     if (withJsonBody) {
       headers['Content-Type'] = 'application/json';
     }
@@ -126,10 +132,17 @@ class HttpFraudeDataService implements IFraudeDataService {
     return headers;
   }
 
+  private assertAuthorized(res: Response): void {
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(`Acesso não autorizado pelo backend (${res.status}).`);
+    }
+  }
+
   async getFilasPendentes(): Promise<FilaResumoDto[]> {
     const res = await fetch(this.buildUrl(this.config.endpoints.filas), {
-      headers: this.buildHeaders()
+      headers: await this.buildHeaders()
     });
+    this.assertAuthorized(res);
     if (!res.ok) throw new Error(`Erro ao carregar filas (${res.status})`);
     const payload: unknown = await res.json();
     if (!Array.isArray(payload)) {
@@ -140,8 +153,9 @@ class HttpFraudeDataService implements IFraudeDataService {
 
   async getClientes(merchantId: string): Promise<ClienteEntity[]> {
     const res = await fetch(this.buildUrl(this.config.endpoints.cliente, merchantId), {
-      headers: this.buildHeaders()
+      headers: await this.buildHeaders()
     });
+    this.assertAuthorized(res);
     if (res.status === 404) return [];
     if (!res.ok) throw new Error(`Erro ao carregar cliente (${res.status})`);
     const payload = (await res.json()) as ClienteEntity | ClienteEntity[];
@@ -150,16 +164,18 @@ class HttpFraudeDataService implements IFraudeDataService {
 
   async getQuadroSocietario(documentoCliente: string): Promise<SocioEntity[]> {
     const res = await fetch(this.buildUrl(this.config.endpoints.socios, documentoCliente), {
-      headers: this.buildHeaders()
+      headers: await this.buildHeaders()
     });
+    this.assertAuthorized(res);
     if (!res.ok) throw new Error(`Erro ao carregar sócios (${res.status})`);
     return (await res.json()) as SocioEntity[];
   }
 
   async getAlertasPorMerchant(merchantId: string): Promise<AlertaEntity[]> {
     const res = await fetch(this.buildUrl(this.config.endpoints.alertas, merchantId), {
-      headers: this.buildHeaders()
+      headers: await this.buildHeaders()
     });
+    this.assertAuthorized(res);
     if (!res.ok) throw new Error(`Erro ao carregar alertas (${res.status})`);
     return (await res.json()) as AlertaEntity[];
   }
@@ -172,20 +188,22 @@ class HttpFraudeDataService implements IFraudeDataService {
   ): Promise<void> {
     const res = await fetch(this.buildUrl(this.config.endpoints.encerrarAlertas, merchantId), {
       method: 'POST',
-      headers: this.buildHeaders(true),
+      headers: await this.buildHeaders(true),
       body: JSON.stringify({
         row_keys: rowKeys,
         novo_status: novoStatus,
         observacoes: observacoes.trim()
       })
     });
+    this.assertAuthorized(res);
     if (!res.ok) throw new Error(`Erro ao encerrar alertas (${res.status})`);
   }
 
   async getUltimaIngestaoUtc(): Promise<string | null> {
     const res = await fetch(this.buildUrl(this.config.endpoints.ultimaIngestao), {
-      headers: this.buildHeaders()
+      headers: await this.buildHeaders()
     });
+    this.assertAuthorized(res);
     if (!res.ok) return null;
     const data = (await res.json()) as { ultima_ingestao_utc?: string | null };
     return data.ultima_ingestao_utc ?? null;
@@ -314,6 +332,11 @@ class MockFraudeDataService implements IFraudeDataService {
   }
 }
 
-export function createFraudeDataService(config: FraudeApiConfig): IFraudeDataService {
-  return config.useMock ? new MockFraudeDataService() : new HttpFraudeDataService(config);
+export function createFraudeDataService(
+  config: FraudeApiConfig,
+  getAccessToken: AccessTokenProvider
+): IFraudeDataService {
+  return config.useMock
+    ? new MockFraudeDataService()
+    : new HttpFraudeDataService(config, getAccessToken);
 }

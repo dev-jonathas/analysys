@@ -1,7 +1,9 @@
 # Contrato de Dados — Frontend React
 
 Base URL configurada em `public/config.json` (padrão: `http://localhost:7071`).  
-Header opcional: `x-functions-key` (quando `functionKey` estiver preenchido).
+Headers enviados em todas as requisições:
+- `Authorization: Bearer <access_token>` (obrigatório, obtido via MSAL `acquireTokenSilent` com `apiRequest.scopes`)
+- `x-functions-key` (opcional, quando `functionKey` estiver preenchido)
 
 ---
 

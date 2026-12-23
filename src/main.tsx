@@ -7,11 +7,11 @@ import { App } from './App';
 import { MsalAuthProvider } from './auth/AuthContext';
 import { msalConfig } from './auth/authConfig';
 import { ProtectedRoutes } from './auth/ProtectedRoutes';
+import { createMsalTokenProvider } from './auth/tokenProvider';
 import { createFraudeDataService, loadApiConfig } from './services/fraudeDataService';
 
 async function bootstrap() {
   const config = await loadApiConfig();
-  const dataService = createFraudeDataService(config);
 
   const msalInstance = new PublicClientApplication(msalConfig);
   await msalInstance.initialize();
@@ -42,6 +42,9 @@ async function bootstrap() {
       }
     }
   });
+
+  const getAccessToken = createMsalTokenProvider(msalInstance);
+  const dataService = createFraudeDataService(config, getAccessToken);
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
