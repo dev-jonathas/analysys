@@ -104,7 +104,7 @@ Chamado sempre que o `RowKey` (CPF/CNPJ) selecionado muda.
     "PartitionKey": "string (CPF/CNPJ da empresa) — ex: \"33918274000142\"",
     "RowKey": "string (CPF/CNPJ do sócio) — ex: \"41209834015\"",
     "NOME_SOCIO": "string — ex: \"Roberto Mendes Castilhos\"",
-    "IND_PESSOA_FISCAL": "string (\"F\" | \"J\") — ex: \"F\"",
+    "IND_PESSOA_FISCAL_SOCIO": "string (\"F\" | \"J\") — ex: \"F\"",
     "PERCENTUAL_PARTICIPACAO": "number (float) — ex: 28",
     "FLAG_ADMINISTRADOR": "number (0 | 1) — ex: 1",
     "FLAG_SOCIO_PEP": "number (0 | 1) — ex: 0",

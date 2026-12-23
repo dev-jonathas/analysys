@@ -84,7 +84,7 @@ export function SocioDetailModal({ socio, onClose }: Props) {
                 Pessoa Fiscal
               </span>
               <span className="font-bold">
-                {socio.IND_PESSOA_FISCAL === 'F' ? 'Pessoa Física (F)' : 'Pessoa Jurídica (J)'}
+                {socio.IND_PESSOA_FISCAL_SOCIO === 'F' ? 'Pessoa Física (F)' : 'Pessoa Jurídica (J)'}
               </span>
             </div>
           </div>

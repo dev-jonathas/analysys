@@ -23,17 +23,16 @@ interface Props {
   onCopied: () => void;
 }
 
-function buildDerivedTriagem(
+function buildDerivedCriteriosAndOverview(
+  preClassificacao: 'FRAUDE' | 'GOOD',
   cliente: ClienteEntity,
   socios: SocioEntity[],
   alertas: AlertaEntity[]
-): TriagemIaData {
+): { criterios: TriageCriterio[]; overviewTexto: string } {
   const criterios: TriageCriterio[] = [];
-  let riskScore = 0;
 
   const empImp = socios.find((s) => s.FLAG_EMPRESA_COM_IMPEDIMENTO === 1);
   if (empImp) {
-    riskScore += 3;
     criterios.push({
       texto: 'Empresa com impedimento cadastral ativo',
       meta: `(${empImp.QTDE_IMPEDIMENTOS_EMPRESA} ${empImp.QTDE_IMPEDIMENTOS_EMPRESA === 1 ? 'ocorrência' : 'ocorrências'})`
@@ -42,7 +41,6 @@ function buildDerivedTriagem(
 
   const sociosComImp = socios.filter((s) => s.FLAG_SOCIO_COM_IMPEDIMENTO === 1).length;
   if (sociosComImp > 0) {
-    riskScore += 2;
     criterios.push({
       texto: 'Impedimentos no quadro societário',
       meta: `(${sociosComImp} ${sociosComImp === 1 ? 'sócio' : 'sócios'})`
@@ -50,7 +48,6 @@ function buildDerivedTriagem(
   }
 
   if (cliente.ind_bloqueio_antecipacao === 'S') {
-    riskScore += 2;
     criterios.push({
       texto: 'Bloqueio de antecipação de recebíveis ativo',
       meta: cliente.data_referencia_bloq_antecipacao
@@ -60,7 +57,6 @@ function buildDerivedTriagem(
   }
 
   if (cliente.idade_cnpj > 0 && cliente.idade_cnpj < 180) {
-    riskScore += 2;
     criterios.push({
       texto: 'CNPJ recente',
       meta: `(${cliente.idade_cnpj} dias de abertura)`
@@ -73,7 +69,6 @@ function buildDerivedTriagem(
   const maxValorAlerta = baseAlertas.reduce((max, a) => Math.max(max, a.valor_transac), 0);
   if (cliente.media > 0 && maxValorAlerta >= cliente.media * 2.5) {
     const ratio = maxValorAlerta / cliente.media;
-    riskScore += ratio >= 4 ? 2 : 1;
     criterios.push({
       texto: `Transação ${formatDecimal(ratio, 1)}x acima da média dos últimos 90 dias`,
       meta: `(${formatBrl(maxValorAlerta)})`
@@ -82,7 +77,6 @@ function buildDerivedTriagem(
 
   const negadasCount = baseAlertas.filter((a) => !a.transac_aprovada).length;
   if (negadasCount >= 2) {
-    riskScore += 1;
     criterios.push({
       texto: 'Múltiplas tentativas negadas na fila',
       meta: `(${negadasCount} transações)`
@@ -94,15 +88,12 @@ function buildDerivedTriagem(
     return !Number.isNaN(hh) && (hh < 6 || hh >= 22);
   });
   if (foraHorario.length > 0) {
-    riskScore += 1;
     const horas = foraHorario.map((a) => formatHora(a.hora_formatada).slice(0, 5));
     criterios.push({
       texto: 'Compras fora do horário típico',
       meta: `(${horas[horas.length - 1]} – ${horas[0]})`
     });
   }
-
-  const preClassificacao: 'FRAUDE' | 'GOOD' = riskScore >= 4 ? 'FRAUDE' : 'GOOD';
 
   if (criterios.length === 0) {
     criterios.push({
@@ -123,7 +114,6 @@ function buildDerivedTriagem(
       : `A fila foi pré-classificada como GOOD. Apesar dos alertas gerados em ${cliente.nome_comercio_merchant_id}, o estabelecimento não apresenta convergência crítica de risco cadastral e mantém comportamento transacional compatível com o histórico dos últimos 90 dias (média de ${formatBrl(cliente.media)} e faturamento médio mensal de ${formatBrl(cliente.faturamento_medio_mes)}).`;
 
   return {
-    preClassificacao,
     criterios: criterios.slice(0, 4),
     overviewTexto
   };
@@ -140,10 +130,51 @@ export function TriageOverviewCard({
 }: Props) {
   const [copied, setCopied] = useState(false);
 
-  const triagem = useMemo(
-    () => dadosIa ?? buildDerivedTriagem(cliente, socios, alertas),
-    [dadosIa, cliente, socios, alertas]
-  );
+  const preClassificacao = dadosIa?.preClassificacao ?? cliente.pre_classificacao;
+  const isValidPreClass = preClassificacao === 'FRAUDE' || preClassificacao === 'GOOD';
+
+  const triagem = useMemo<TriagemIaData | null>(() => {
+    if (!isValidPreClass) return null;
+    if (dadosIa) return dadosIa;
+    const { criterios, overviewTexto } = buildDerivedCriteriosAndOverview(
+      preClassificacao,
+      cliente,
+      socios,
+      alertas
+    );
+    return {
+      preClassificacao,
+      criterios,
+      overviewTexto
+    };
+  }, [dadosIa, isValidPreClass, preClassificacao, cliente, socios, alertas]);
+
+  if (!triagem) {
+    return (
+      <section
+        className="triage-card triage-card--fraud"
+        aria-label="Erro na Triagem Inteligente"
+      >
+        <div className="px-5 py-4 flex items-center justify-between gap-3">
+          <div>
+            <p
+              className="ds-font-label-small uppercase tracking-wider"
+              style={{ color: 'var(--ds-color-dialog-error)' }}
+            >
+              Triagem Inteligente indisponível
+            </p>
+            <p
+              className="ds-font-caption mt-1"
+              style={{ color: 'var(--ds-color-text-subnormal)' }}
+            >
+              Campo obrigatório <strong>pre_classificacao</strong> (&apos;FRAUDE&apos; ou
+              &apos;GOOD&apos;) não retornado pelo backend para este estabelecimento.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const isFraud = triagem.preClassificacao === 'FRAUDE';
 

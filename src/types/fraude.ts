@@ -76,7 +76,7 @@ export interface SocioEntity {
   FLAG_SOCIO_PEP: number;
   FLAG_EMPRESA_COM_IMPEDIMENTO: number;
   IMPEDIMENTOS_EMPRESA: string;
-  IND_PESSOA_FISCAL: string;
+  IND_PESSOA_FISCAL_SOCIO: string;
   NOME_SOCIO: string;
   PERCENTUAL_PARTICIPACAO: number;
   QTDE_IMPEDIMENTOS_EMPRESA: number;
